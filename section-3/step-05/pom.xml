@@ -17,6 +17,7 @@
         <surefire-plugin.version>3.6.0</surefire-plugin.version>
         <quarkus-langchain4j.version>1.14.0</quarkus-langchain4j.version>
         <quarkus-flow.version>1.1.3</quarkus-flow.version>
+        <step05.test-output-directory>${project.build.directory}/test-classes</step05.test-output-directory>
     </properties>
 
     <dependencyManagement>
@@ -122,6 +123,7 @@
     </dependencies>
 
     <build>
+        <testOutputDirectory>${step05.test-output-directory}</testOutputDirectory>
         <plugins>
             <plugin>
                 <groupId>${quarkus.platform.group-id}</groupId>
@@ -186,6 +188,100 @@
     </build>
 
     <profiles>
+        <profile>
+            <id>zero-code-probe</id>
+            <properties>
+                <step05.test-output-directory>${project.build.directory}/persistent-probe-test-classes</step05.test-output-directory>
+            </properties>
+            <dependencies>
+                <dependency>
+                    <groupId>dev.streamjack</groupId>
+                    <artifactId>streamjack-quarkus-probe</artifactId>
+                    <version>0.1.0-SNAPSHOT</version>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.testcontainers</groupId>
+                    <artifactId>testcontainers-kafka</artifactId>
+                    <version>2.0.5</version>
+                    <scope>test</scope>
+                </dependency>
+                <dependency>
+                    <groupId>org.testcontainers</groupId>
+                    <artifactId>testcontainers-postgresql</artifactId>
+                    <version>2.0.5</version>
+                    <scope>test</scope>
+                </dependency>
+            </dependencies>
+            <build>
+                <plugins>
+                    <plugin>
+                        <artifactId>maven-resources-plugin</artifactId>
+                        <version>3.3.1</version>
+                        <executions>
+                            <execution>
+                                <id>reuse-step04-probe-support</id>
+                                <phase>generate-test-sources</phase>
+                                <goals><goal>copy-resources</goal></goals>
+                                <configuration>
+                                    <outputDirectory>${project.build.directory}/generated-test-sources/probe</outputDirectory>
+                                    <resources>
+                                        <resource>
+                                            <directory>../step-04/src/test/probe/java</directory>
+                                            <includes>
+                                                <include>**/ZeroCodeProbeTest.java</include>
+                                                <include>**/RedeliveryBroker.java</include>
+                                                <include>**/RedeliveryTrial.java</include>
+                                            </includes>
+                                        </resource>
+                                    </resources>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>build-helper-maven-plugin</artifactId>
+                        <version>3.6.1</version>
+                        <executions>
+                            <execution>
+                                <id>probe-test-sources</id>
+                                <phase>generate-test-sources</phase>
+                                <goals>
+                                    <goal>add-test-source</goal>
+                                    <goal>add-test-resource</goal>
+                                </goals>
+                                <configuration>
+                                    <sources>
+                                        <source>${project.build.directory}/generated-test-sources/probe</source>
+                                        <source>src/test/probe/java</source>
+                                    </sources>
+                                    <resources>
+                                        <resource><directory>src/test/probe/resources</directory></resource>
+                                    </resources>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <includes combine.self="override">
+                                <include>**/PersistentRedeliveryFirstTest.java</include>
+                                <include>**/PersistentRedeliverySecondTest.java</include>
+                            </includes>
+                            <reportsDirectory>${project.build.directory}/surefire-reports/persistent-probe</reportsDirectory>
+                            <systemPropertyVariables>
+                                <probe.redelivery>true</probe.redelivery>
+                                <quarkus.test.class-orderer>org.junit.jupiter.api.ClassOrderer$ClassName</quarkus.test.class-orderer>
+                                <quarkus.http.test-port>0</quarkus.http.test-port>
+                            </systemPropertyVariables>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
         <profile>
             <id>native</id>
             <activation>

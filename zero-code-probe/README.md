@@ -37,6 +37,20 @@ Trimmed example from `probe-report.json`:
 }
 ```
 
+## Step 05: restart with persistence
+
+Step 05 adds PostgreSQL persistence. The same restart check runs against it with one disposable Kafka broker and one PostgreSQL database kept across both boots. Nothing under Step 05's `src/main` changes. Run the command above first, because it installs the probe. Then run:
+
+```text
+mvn -B -ntp -f section-3/step-05/pom.xml -Pzero-code-probe clean verify
+```
+
+| Case | `flow-in` deliveries | Model calls | Tool calls | AI service invocations | Result | JSON report |
+|---|---:|---:|---:|---:|---|---|
+| Restart, unassisted | 2 | 13 | 3 | 10 | The same partition and offset are redelivered. Boot 2 rejects the duplicate before any model call. The original trip stays reachable as HTTP 200 `awaiting_approval`, and approving it after the restart reaches `confirmed`. | `section-3/step-05/target/probe-persistent-redelivery.json` |
+
+This passed in 3 of 3 runs on Windows 11. The test uses an orderly shutdown and disables input commits on purpose. It does not cover abrupt crashes, concurrent trips, or a database outage.
+
 ## Limits
 
 The in-process hooks don't observe direct HTTP or database effects outside the instrumented tools, and an acknowledgment callback doesn't prove a broker commit. The restart tests disable input offset commits to force redelivery; that is not a claim about production restart behavior. Each case isolates one trip, and both the observed channel name (`flow-in`) and the stub responses are specific to this app. No approval is sent.
