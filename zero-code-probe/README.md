@@ -49,8 +49,8 @@ mvn -B -ntp -f section-3/step-05/pom.xml -Pzero-code-probe clean verify
 |---|---:|---:|---:|---:|---|---|
 | Restart, unassisted | 2 | 13 | 3 | 10 | The same partition and offset are redelivered. Boot 2 rejects the duplicate before any model call. The original trip stays reachable as HTTP 200 `awaiting_approval`, and approving it after the restart reaches `confirmed`. | `section-3/step-05/target/probe-persistent-redelivery.json` |
 
-This passed in 3 of 3 runs on Windows 11. The test uses an orderly shutdown and disables input commits on purpose. It does not cover abrupt crashes, concurrent trips, or a database outage.
+The counts cover planning and the replay. The approval adds a third `flow-in` delivery at offset 1, with no model, tool, or AI service calls. This passed in 3 of 3 runs on Windows 11. The test uses an orderly shutdown and disables input commits on purpose. It does not cover abrupt crashes, concurrent trips, or a database outage.
 
 ## Limits
 
-The in-process hooks don't observe direct HTTP or database effects outside the instrumented tools, and an acknowledgment callback doesn't prove a broker commit. The restart tests disable input offset commits to force redelivery; that is not a claim about production restart behavior. Each case isolates one trip, and both the observed channel name (`flow-in`) and the stub responses are specific to this app. No approval is sent.
+The in-process hooks don't observe direct HTTP or database effects outside the instrumented tools, and an acknowledgment callback doesn't prove a broker commit. The restart tests disable input offset commits to force redelivery; that is not a claim about production restart behavior. Each case isolates one trip, and both the observed channel name (`flow-in`) and the stub responses are specific to this app. The Step 04 cases send no approval; the Step 05 case sends one approval after the replay window.

@@ -228,6 +228,10 @@
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <!-- Containers can start slowly on a busy machine. -->
+                            <forkedProcessTimeoutInSeconds>600</forkedProcessTimeoutInSeconds>
+                        </configuration>
                         <executions>
                             <execution>
                                 <id>default-test</id>

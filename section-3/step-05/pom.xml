@@ -272,6 +272,8 @@
                                 <include>**/PersistentRedeliverySecondTest.java</include>
                             </includes>
                             <reportsDirectory>${project.build.directory}/surefire-reports/persistent-probe</reportsDirectory>
+                            <!-- Containers can start slowly on a busy machine. -->
+                            <forkedProcessTimeoutInSeconds>600</forkedProcessTimeoutInSeconds>
                             <systemPropertyVariables>
                                 <probe.redelivery>true</probe.redelivery>
                                 <quarkus.test.class-orderer>org.junit.jupiter.api.ClassOrderer$ClassName</quarkus.test.class-orderer>
