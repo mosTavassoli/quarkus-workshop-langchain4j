@@ -4,7 +4,7 @@ This is an experiment by the fork owner, not part of the official workshop. It u
 
 ## Run it
 
-Use Java 21, Maven 3.9, and a running Docker engine (Docker Desktop is fine). From the repository root, run the same command on Linux, macOS, or Windows:
+Use Java 21, Maven 3.9, and a running Docker engine (Docker Desktop is fine). From the repository root, run (plain Maven, no shell script; verified on Windows 11, not yet on Linux or macOS):
 
 ```text
 mvn -B -ntp -f zero-code-probe/pom.xml -Pzero-code-probe clean install
